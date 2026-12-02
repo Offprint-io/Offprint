@@ -33,13 +33,14 @@ const FAQS: Faq[] = [
   {
     id: "which-agents",
     q: "Which AI agents and apps work with Offprint?",
-    a: "Any client that supports remote MCP servers with OAuth. That includes Claude Code, Claude Desktop and claude.ai, ChatGPT (with developer mode connectors), Cursor, Windsurf, Zed, Cline, and Continue.",
+    a: "Any client that supports remote MCP servers with OAuth. That includes Claude Code, Claude Desktop and claude.ai, ChatGPT (with developer mode connectors), Grok Build (formerly Cursor), Windsurf, Zed, Cline, and Continue.",
     body: (
       <>
         Any client that supports remote MCP servers with OAuth. That includes
         Claude Code, Claude Desktop and claude.ai, ChatGPT (with developer mode
-        connectors), Cursor, Windsurf, Zed, Cline, and Continue. Step-by-step
-        setup for each is on the <a href="/connect">Connect page</a>.
+        connectors), Grok Build (formerly Cursor), Windsurf, Zed, Cline, and
+        Continue. Step-by-step setup for each is on the{" "}
+        <a href="/connect">Connect page</a>.
       </>
     ),
   },
@@ -136,7 +137,7 @@ const FAQS: Faq[] = [
   {
     id: "vs-chat-links",
     q: "How is Offprint different from sharing a ChatGPT or Claude chat link?",
-    a: "A shared chat link shows a conversation, inside one product. An Offprint document is the work itself: a permanent page with inline comments, a revision history, and a way for your agent to read the feedback and respond. It lives in one place whichever agent wrote it, so documents from Claude, ChatGPT, and Cursor sit side by side with the same reviewers.",
+    a: "A shared chat link shows a conversation, inside one product. An Offprint document is the work itself: a permanent page with inline comments, a revision history, and a way for your agent to read the feedback and respond. It lives in one place whichever agent wrote it, so documents from Claude, ChatGPT, and Grok Build sit side by side with the same reviewers.",
   },
   {
     id: "what-to-publish",

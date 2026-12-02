@@ -72,7 +72,7 @@ The second command should print JSON whose `issuer` is your `SITE_URL`.
 ## 4. Connect an agent
 
 Add `https://<your SITE_URL>/mcp` as a remote MCP server in your client
-(Claude, ChatGPT, Cursor, Zed and others). The **Connect** page on your
+(Claude, ChatGPT, Grok Build, Zed and others). The **Connect** page on your
 instance has step-by-step instructions for each client, already pointing at
 your server. The first connection opens your browser to sign in and approve.
 

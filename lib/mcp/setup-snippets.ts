@@ -157,23 +157,23 @@ export function setupSnippets(mcpUrl: string): SetupClient[] {
       note: "Once added, Offprint is available to every Bot on your account.",
     },
     {
-      name: "Cursor",
+      name: "Grok Build (formerly Cursor)",
       intro:
-        "Cursor keeps its MCP servers in a settings file. You paste a few lines into it once.",
+        "The Grok Build desktop app, which was called Cursor until November 2026, keeps its MCP servers in a settings file. You paste a few lines into it once.",
       steps: [
         {
-          text: "Open **Cursor Settings → MCP** (called **Tools & MCP** in newer versions) and click **Add new MCP server**. Cursor opens a file called mcp.json.",
+          text: "Open the file **~/.cursor/mcp.json** in your home folder (Grok Build still uses the .cursor folder). If it doesn't exist yet, create it.",
         },
         {
-          text: "Paste this into the file and save it.",
+          text: "Paste this into the file, save it, and restart Grok Build.",
           code: jsonBlock,
         },
         {
-          text: "Offprint appears in the MCP list. Click the sign-in prompt next to it.",
+          text: "Open **Customize → MCPs** in the sidebar. Offprint is listed there; click the sign-in prompt next to it.",
         },
         { text: SIGN_IN },
       ],
-      note: MERGE_NOTE,
+      note: `${MERGE_NOTE} The Grok Build terminal app reads the same file, so this sets up both.`,
     },
     {
       name: "Cline",
