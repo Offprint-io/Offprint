@@ -2016,6 +2016,43 @@ a.card-row:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
 }
+/* Landing top bar: link to the source on GitHub with its star count. */
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.05rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--card-edge);
+  border-radius: 0.4rem;
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  transition:
+    color 120ms linear,
+    border-color 120ms linear;
+}
+.github-link:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.github-link-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 0.45rem;
+  border-left: 1px solid var(--card-edge);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 30rem) {
+  .github-link-label {
+    display: none;
+  }
+  .github-link-stars {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
 .doc-shell .prose-doc,
 .doc-shell .doc-title {
   font-family: var(--font-serif);
