@@ -48,3 +48,4 @@ Changes to the database schema need a migration: edit `lib/db/schema.ts`, then
 - Community-edition code must not import from `ee/` directly; go through the
   seams in `lib/edition.ts`, `lib/entitlements.ts` and `lib/paywall.ts` (see
   [`ee/README.md`](ee/README.md)).
+
