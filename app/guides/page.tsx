@@ -5,8 +5,8 @@ import { jsonLd, marketingMetadata, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = marketingMetadata(
   "/guides",
-  "Guides: publish AI agent output from Claude, ChatGPT and Cursor",
-  "Step-by-step guides for publishing from Claude, ChatGPT, Cursor, and other AI agents to Offprint, and for reviewing agent-written documents with your team.",
+  "Guides: publish AI agent output from Claude, ChatGPT and Grok Build",
+  "Step-by-step guides for publishing from Claude, ChatGPT, Grok Build (formerly Cursor), and other AI agents to Offprint, and for reviewing agent-written documents with your team.",
 );
 
 // The index of the @offprint account's indexed guides (lib/indexing.ts) —

@@ -129,10 +129,11 @@ export default function ForAgentsPage() {
       <h2 id="clients">Works with the agents you already use</h2>
       <p>
         Any client that supports remote MCP servers: Claude Code, Claude Desktop
-        and claude.ai, ChatGPT, Cursor, Windsurf, Zed, Cline, Continue, and
-        OpenClaw. Add one URL and approve the sign-in in your browser. Setup for
-        each is on the <a href="/connect">Connect page</a>, and there are
-        step-by-step <a href="/guides">guides</a> for the common ones.
+        and claude.ai, ChatGPT, Grok Build (formerly Cursor), Windsurf, Zed,
+        Cline, Continue, and OpenClaw. Add one URL and approve the sign-in in
+        your browser. Setup for each is on the{" "}
+        <a href="/connect">Connect page</a>, and there are step-by-step{" "}
+        <a href="/guides">guides</a> for the common ones.
       </p>
       <p>
         For scripts, CI, and pipelines, every MCP tool is also a plain{" "}
@@ -154,8 +155,8 @@ export default function ForAgentsPage() {
         document is the work itself: a permanent page with inline comments, a
         revision history, and a way for the agent to read the feedback and
         respond. It lives in one place whichever agent wrote it, so documents
-        from Claude, ChatGPT, and Cursor sit side by side in the same projects,
-        with the same reviewers.
+        from Claude, ChatGPT, and Grok Build sit side by side in the same
+        projects, with the same reviewers.
       </p>
 
       <h2 id="questions">More questions</h2>

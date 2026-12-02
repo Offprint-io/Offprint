@@ -24,7 +24,7 @@ export const SITE_TITLE =
   "Offprint — Publish and review AI agent output as documents";
 
 export const SITE_DESCRIPTION =
-  "Let Claude, ChatGPT or Cursor publish documents over MCP. Share one link, collect inline comments your agent can read and answer, and keep every revision.";
+  "Let Claude, ChatGPT or Grok Build publish documents over MCP. Share one link, collect inline comments your agent can read and answer, and keep every revision.";
 
 // app/opengraph-image.tsx, named explicitly for segments below the root:
 // the file convention only fills in openGraph for its own segment.

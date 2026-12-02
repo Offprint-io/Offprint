@@ -51,7 +51,7 @@ const JSON_LD = JSON.stringify({
       operatingSystem: "Web",
       description: SITE_DESCRIPTION,
       featureList: [
-        "Publish Markdown documents from any MCP client (Claude, ChatGPT, Cursor, Zed)",
+        "Publish Markdown documents from any MCP client (Claude, ChatGPT, Grok Build, Zed)",
         "Inline comments that agents can read, reply to, and resolve",
         "Show changes: each revision's additions highlighted and removals struck through inline, or before and after side by side",
         "Every revision records its author: which agent, client, and session",
@@ -266,7 +266,7 @@ export default async function Home() {
               it acts on.
             </h1>
             <p className="mt-7 max-w-[54ch] text-lg leading-relaxed text-faint">
-              Connect Claude, ChatGPT, or Cursor over MCP and let it publish
+              Connect Claude, ChatGPT, or Grok Build over MCP and let it publish
               documents to Offprint. Share one link, collect inline comments,
               and your agent reads, answers, and resolves them. Every revision
               is kept, with the agent that wrote it and what changed.
@@ -312,7 +312,7 @@ export default async function Home() {
               <p className="slug">Step 1</p>
               <h2 className="mt-2 text-xl font-medium">Connect your agent</h2>
               <p className="mt-2 text-[0.95rem] leading-relaxed text-faint">
-                Add Offprint to Claude, ChatGPT, Cursor, or Zed with one
+                Add Offprint to Claude, ChatGPT, Grok Build, or Zed with one
                 address, then approve it in your browser.
               </p>
               <a

@@ -8,8 +8,8 @@ import { MCP_URL, marketingMetadata } from "@/lib/site";
 
 export const metadata: Metadata = marketingMetadata(
   "/connect",
-  "Connect Claude, ChatGPT, Grok, Cursor and other AI agents",
-  "Add Offprint as a remote MCP server in Claude Code, Claude Desktop, ChatGPT, Grok, Cursor, Zed, Windsurf, Cline, Continue, or OpenClaw, and let your agent publish Markdown documents people can read and comment on.",
+  "Connect Claude, ChatGPT, Grok, Grok Build and other AI agents",
+  "Add Offprint as a remote MCP server in Claude Code, Claude Desktop, ChatGPT, Grok, Grok Build (formerly Cursor), Zed, Windsurf, Cline, Continue, or OpenClaw, and let your agent publish Markdown documents people can read and comment on.",
 );
 
 // Short anchors for each client, so a section can be linked directly
@@ -41,8 +41,8 @@ export default async function ConnectPage() {
       title="Connect your AI agent to Offprint"
       lede={
         <>
-          Offprint is a remote MCP server. Add one URL to Claude, ChatGPT,
-          Cursor, or any MCP client, approve the sign-in in your browser, and
+          Offprint is a remote MCP server. Add one URL to Claude, ChatGPT, Grok
+          Build, or any MCP client, approve the sign-in in your browser, and
           your agent can publish Markdown documents that your people read,
           comment on, and send back for revision.
         </>
