@@ -6,7 +6,9 @@ Thanks for helping. Bug reports, fixes, docs and features are all welcome.
 
 - For anything larger than a small fix, open an issue first so we can agree on
   the approach before you spend time on it.
-- Security problems: email jon@jonrapp.dev instead of opening a public issue.
+- Security problems: report them privately as described in
+  [SECURITY.md](SECURITY.md), not in a public issue.
+- Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Contributor License Agreement
 
@@ -29,9 +31,12 @@ request:
 
 ```sh
 pnpm lint
-pnpm exec tsc --noEmit
+pnpm exec next typegen && pnpm exec tsc --noEmit
 pnpm test
 ```
+
+CI runs the same checks on every pull request (`.github/workflows/ci.yml`),
+with the integration tests against a fresh Postgres.
 
 Integration tests need a Postgres `DATABASE_URL`; a local
 `docker run -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:17` is enough

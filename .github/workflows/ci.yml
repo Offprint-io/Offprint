@@ -1,0 +1,64 @@
+# Runs on every pull request and every push to main: types, lint, and the full
+# test suite against a throwaway Postgres. Uses `pull_request` (not _target),
+# so fork PRs run with a read-only token and no secrets.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: offprint_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/offprint_test
+      # Test-only values; nothing here is a real secret.
+      TOKEN_HASH_PEPPER: ci-test-pepper-not-a-secret-0123456789
+      CRON_SECRET: ci-test-cron-secret
+      OAUTH_ISSUER: http://localhost:3000
+      RESEND_API_KEY: re_dummy_test
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      # pnpm/action-setup v6.1.1 (version comes from package.json packageManager)
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      # actions/setup-node v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Types
+        run: pnpm exec next typegen && pnpm exec tsc --noEmit
+
+      - name: Lint
+        run: pnpm exec biome ci --diagnostic-level=error
+
+      - name: Migrate
+        run: pnpm exec drizzle-kit migrate
+
+      - name: Tests
+        run: pnpm exec vitest run --testTimeout=30000
