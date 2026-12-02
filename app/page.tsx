@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WatchDemoButton } from "@/app/components/demo-video";
+import { GitHubLink } from "@/app/components/github-link";
 import { TopBar } from "@/app/components/top-bar";
 import { indexablePath, listIndexableDocumentsSafe } from "@/lib/indexing";
 import {
@@ -248,7 +249,7 @@ export default async function Home() {
         // biome-ignore lint/security/noDangerouslySetInnerHtml: static first-party JSON-LD with `<` escaped
         dangerouslySetInnerHTML={{ __html: JSON_LD }}
       />
-      <TopBar crumbs={[]} wide />
+      <TopBar crumbs={[]} wide right={<GitHubLink />} />
 
       {/* The landing fills the viewport exactly when its content fits: the
           hero takes the leftover height and centers in it, and the takes
