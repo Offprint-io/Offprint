@@ -1,0 +1,5 @@
+/.codex
+
+# Not used at runtime. The two .ttf files in assets/fonts ARE needed at
+# runtime (app/opengraph-image.tsx reads them) and are deliberately not listed.
+/assets/fonts/Literata-Variable-Latin.woff2

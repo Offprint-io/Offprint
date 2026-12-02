@@ -1,0 +1,2435 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   The Galley Proof — Offprint's visual world.
+   Paper ground, ink black, and two pencils: red is the agent's ink, blue is
+   the human's. Literata sets the matter; Libre Franklin runs the composing
+   room (slugs, stamps, labels); mono is reserved for literal code and paths.
+   Flat inks only — no gradients, no glass.
+--------------------------------------------------------------------------- */
+
+/* Two prints of one sheet, from one five-color case:
+   Jet Black #253031 · Dark Slate #315659 · Cerulean #2978a0 ·
+   Sand #bcab79 · Pale Sky #c6e0ff.
+   Light is white stock set in jet black; dark is the same sheet printed on
+   jet black in pale sky. Cerulean is the machine's ink, slate the human's
+   pencil, sand the reader's highlighter, pale sky the plate tint.
+   The viewer chooses via a cookie-set data-theme (no JS required; document
+   routes ship none); with no choice, the system scheme decides. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #151b1c);
+  --ink: light-dark(#253031, #e3efff);
+  --ink-faint: light-dark(#5b696b, #8fa6ad);
+  --agent: light-dark(#2978a0, #57aad6);
+  --agent-press: light-dark(#1f5f80, #74bce2);
+  --human: light-dark(#315659, #8fb5bc);
+  --danger: light-dark(#a33a2d, #f08a7c);
+  --highlight: light-dark(rgba(188, 171, 121, 0.45), rgba(188, 171, 121, 0.35));
+  --rule: light-dark(rgba(37, 48, 49, 0.16), rgba(198, 224, 255, 0.18));
+  --rule-strong: light-dark(rgba(37, 48, 49, 0.5), rgba(198, 224, 255, 0.5));
+  --paper-shade: light-dark(
+    rgba(41, 120, 160, 0.07),
+    rgba(198, 224, 255, 0.08)
+  );
+  /* Elevation for floating overlays only (comment cards, composer) — the
+     sanctioned exception to "flat inks". */
+  --float-shadow: light-dark(rgba(37, 48, 49, 0.22), rgba(0, 0, 0, 0.6));
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-faint: var(--ink-faint);
+  --color-agent: var(--agent);
+  --color-agent-press: var(--agent-press);
+  --color-human: var(--human);
+  --color-danger: var(--danger);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-shade: var(--paper-shade);
+  --font-serif: var(--font-literata), "Literata", Georgia, serif;
+  --font-label:
+    var(--font-franklin), "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* The ground lives on the root so a fixed z:-1 canvas (the press field)
+   can sit between the paper and the print. */
+html {
+  background: var(--paper);
+}
+body {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+/* Browser surfaces carry the design too. */
+::selection {
+  background: var(--highlight);
+}
+:root {
+  caret-color: var(--agent);
+  scrollbar-color: var(--rule-strong) transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--human);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+a {
+  text-underline-offset: 0.2em;
+}
+
+/* ---------------------------------------------------------------------------
+   Composing-room vocabulary
+--------------------------------------------------------------------------- */
+
+/* Slug line: the sheet's identity strip, set in the shop grotesque. */
+.slug {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.slug strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Letterpress plate: the control language. A button is the inked block
+   itself, not its outline — solid cerulean for the primary act, a quiet
+   paper-shade tint for everything else. No borders; flat fills only. */
+.stamp {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 3px;
+  color: var(--ink);
+  background: var(--paper-shade);
+  cursor: pointer;
+  transition:
+    transform 120ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 120ms linear,
+    color 120ms linear;
+}
+.stamp:hover {
+  transform: translateY(1px);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.stamp:active {
+  transform: translateY(2px) scale(0.99);
+}
+.stamp:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+.stamp-agent {
+  color: var(--paper);
+  background: var(--agent);
+}
+.stamp-agent:hover {
+  color: var(--paper);
+  background: var(--agent-press);
+}
+.stamp-small {
+  font-size: 0.66rem;
+  padding: 0.35rem 0.7rem;
+}
+.stamp-flat {
+  transform: none;
+}
+.stamp-flat:hover {
+  transform: translateY(1px);
+}
+/* Tiny stamp: comment-card scale. */
+.stamp-tiny {
+  font-size: 0.58rem;
+  padding: 0.25rem 0.55rem;
+}
+
+/* Ink marks: who made this revision. Red = agent, blue = human. */
+.mark {
+  display: inline-block;
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.45rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.mark-agent {
+  color: var(--agent);
+}
+.mark-human {
+  color: var(--human);
+}
+
+/* Margin note: the reviewer's pencil. */
+.margin-note {
+  font-family: var(--font-label);
+  font-style: italic;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--human);
+}
+
+/* Ruled input: a line on the paper, not a boxed field. */
+.ruled-input {
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--rule-strong);
+  border-radius: 0;
+  padding: 0.35rem 0.15rem;
+  color: var(--ink);
+  transition: border-color 120ms linear;
+}
+.ruled-input:focus {
+  outline: none;
+  border-bottom-color: var(--human);
+}
+.ruled-input::placeholder {
+  color: var(--ink-faint);
+  opacity: 0.7;
+}
+select.ruled-input {
+  cursor: pointer;
+}
+
+/* Galley sheet: a bounded column of set matter with rules. */
+.sheet {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* The composing room's voice, word-scale. */
+.label-text {
+  font-family: var(--font-label);
+}
+
+/* Proof links read as blue pencil. */
+.pencil-link {
+  color: var(--human);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, var(--human) 55%, transparent);
+  transition: text-decoration-color 120ms linear;
+}
+.pencil-link:hover {
+  text-decoration-color: var(--human);
+}
+
+/* ---------------------------------------------------------------------------
+   Marginalia: inline comment highlights and their thread cards. Commented
+   passages carry a wash of the pencil blue that underlines links (--human,
+   chosen 2026-09-02); drifted anchors trade certainty for a dashed pencil
+   rule. Cards open via :target — the whole apparatus works without
+   JavaScript.
+--------------------------------------------------------------------------- */
+
+mark.cmt {
+  background: color-mix(in srgb, var(--human) 30%, transparent);
+  color: inherit;
+}
+mark.cmt label {
+  cursor: pointer;
+}
+mark.cmt label:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--human);
+}
+mark.cmt-drifted {
+  background: color-mix(in srgb, var(--human) 15%, transparent);
+  border-bottom: 2px dashed var(--human);
+}
+
+/* Cards float over the page, not in it: absolute with top:auto keeps the
+   vertical spot right below the highlighted block — where the reader
+   clicked — while the page's layout never shifts. Opaque paper so the
+   matter underneath doesn't bleed through. */
+.comment-card {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  margin-top: 0.5rem;
+  width: min(24rem, calc(100vw - 3rem));
+  border: 1px solid var(--card-edge);
+  border-radius: 6px;
+  background: var(--card);
+  padding: 0.6rem 0.85rem 0.7rem;
+  /* The one sanctioned break from "flat inks" (user decision 2026-09-02):
+     floating overlays cast a soft shadow so they read as lifted off the
+     sheet, not printed on it. In-flow surfaces stay flat. */
+  box-shadow:
+    0 8px 28px -8px var(--float-shadow),
+    0 2px 8px -3px var(--float-shadow);
+}
+/* The highlight's label toggles this hidden checkbox; :checked shows the
+   card that immediately follows it. A toggle, not a fragment navigation —
+   opening a comment never scrolls or shifts the page, and clicking the
+   highlight again closes it. Visually hidden but focusable, so keyboards
+   can toggle with Space. */
+.cmt-check {
+  /* Fixed, like the "closed" radio below: focusing it (a label click does)
+     must never scroll the page to wherever the radio sits in the flow. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.cmt-check:checked + .comment-card {
+  display: block;
+}
+/* The "closed" radio lives at the top of the DOM; clicking a × label
+   forwards focus to it, and the browser scrolls focused elements into view.
+   Fixed positioning keeps it permanently "in view" so closing a comment
+   never moves the page. */
+.cmt-check-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* The card's action row: label or button, one identical text-control box so
+   Reply and Resolve sit at the same height. */
+.cmt-action {
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: var(--ink-faint);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.cmt-action:hover {
+  color: var(--ink);
+}
+
+/* Edit/delete tools on the viewer's own comments: hidden until the comment
+   (or the root block) is hovered; always visible under keyboard focus and on
+   touch, which has no hover. */
+.cmt-tools {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+.cmt:hover .cmt-tools,
+.cmt-block:hover .cmt-tools,
+.cmt-tools:focus-within {
+  opacity: 1;
+}
+@media (hover: none) {
+  .cmt-tools {
+    opacity: 1;
+  }
+}
+.cmt-icon {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  line-height: 0;
+}
+.cmt-icon:hover {
+  color: var(--ink);
+}
+
+/* Editing swaps the body paragraph for the prefilled form, via the same
+   checkbox idiom as everything else in the card. The box hugs its content —
+   rows= is the server's estimate; field-sizing makes it exact (and grows it
+   while typing) where supported. */
+.edit-form textarea {
+  field-sizing: content;
+  min-height: 1lh;
+  max-height: 12lh;
+}
+.edit-form {
+  display: none;
+}
+.cmt-check:checked ~ .edit-form {
+  display: flex;
+}
+.cmt-check:checked ~ .cmt-body {
+  display: none;
+}
+
+/* Close is a quiet × in the card corner. */
+.cmt-close {
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.cmt-close:hover {
+  color: var(--ink);
+}
+
+/* Where CSS anchor positioning is supported, the card pins itself directly
+   under its own highlight (the mark carries the anchor-name; --pa is set per
+   card) instead of below the whole block — the same "floats at the click"
+   feel as the composer, still without any script. Unsupported browsers keep
+   the static below-block float. */
+.comment-card {
+  position-anchor: var(--pa);
+}
+@supports (anchor-name: --a) {
+  /* On the card itself, not just its :checked state, so a closing card
+     fades out where it stood instead of dropping to the static spot. */
+  .comment-card {
+    top: calc(anchor(bottom) + 0.4rem);
+    left: clamp(0px, anchor(left), calc(100% - 24rem));
+    margin-top: 0;
+  }
+}
+/* Detached cards live inside their disclosure, in flow — and flat. */
+.comment-card-open {
+  display: block;
+  position: static;
+  width: auto;
+  margin-top: 0;
+  box-shadow: none;
+}
+
+/* The floating selection affordances — positioned by the members-only script.
+   Floating over set matter, the trigger keeps a card-style hairline edge now
+   that plates carry no border of their own. */
+.comment-trigger {
+  position: absolute;
+  z-index: 30;
+  border: 1px solid var(--card-edge);
+  background: var(--card);
+}
+/* Floating over text, the hover wash must stay opaque — the generic stamp
+   hover uses a translucent tint that would let the print show through.
+   Out-ranks the doc-shell's re-cut stamp hover (same tint), which would
+   otherwise win on specificity. */
+.comment-trigger:hover,
+:is(.app-shell, .doc-shell) .stamp.comment-trigger:hover {
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+}
+.comment-composer {
+  position: absolute;
+  z-index: 40;
+  width: min(24rem, calc(100vw - 2rem));
+  border: 1px solid var(--card-edge);
+  border-radius: 6px;
+  background: var(--card);
+  padding: 0.9rem 1rem;
+  box-shadow:
+    0 8px 28px -8px var(--float-shadow),
+    0 2px 8px -3px var(--float-shadow);
+}
+
+/* Marginalia motion: the comment apparatus fades rather than snaps. Cards
+   ease open and closed (display transitions discretely, so the fade-out
+   finishes before the card leaves); the trigger and composer fade in on
+   reveal and out via the script's .cmt-leaving; a just-posted highlight or
+   reply settles in after the script swaps the page. data-still marks a card
+   that was already open before a swap, so it doesn't fade in twice. */
+@media (prefers-reduced-motion: no-preference) {
+  .comment-card {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity 160ms cubic-bezier(0.2, 0, 0.2, 1),
+      translate 160ms cubic-bezier(0.2, 0, 0.2, 1),
+      display 160ms allow-discrete;
+  }
+  .cmt-check:checked + .comment-card {
+    opacity: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .cmt-check:checked + .comment-card {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+  .comment-card[data-still] {
+    transition: none;
+  }
+  .comment-card-open {
+    opacity: 1;
+    translate: 0;
+  }
+
+  .comment-trigger,
+  .comment-composer {
+    transition:
+      opacity 140ms cubic-bezier(0.2, 0, 0.2, 1),
+      translate 140ms cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  @starting-style {
+    .comment-trigger,
+    .comment-composer {
+      opacity: 0;
+      translate: 0 0.25rem;
+    }
+    .comment-composer[data-sheet] {
+      translate: 0 1.5rem;
+    }
+  }
+
+  /* Leaving: the floating pieces, a resolved or deleted card, a deleted
+     reply — faded while the post runs, then gone with the swap. */
+  .comment-trigger.cmt-leaving,
+  .comment-composer.cmt-leaving,
+  .cmt-check:checked + .comment-card.cmt-leaving,
+  .comment-card-open.cmt-leaving,
+  .comment-card .cmt.cmt-leaving {
+    opacity: 0;
+  }
+  .comment-card .cmt {
+    transition: opacity 160ms cubic-bezier(0.2, 0, 0.2, 1);
+  }
+
+  mark.cmt.cmt-enter {
+    animation: cmt-mark-in 600ms cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  .comment-card .cmt.cmt-enter {
+    animation: cmt-rise 220ms cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  @keyframes cmt-mark-in {
+    from {
+      background-color: transparent;
+    }
+  }
+  @keyframes cmt-rise {
+    from {
+      opacity: 0;
+      translate: 0 0.25rem;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The marking-up: proof marks draw themselves onto the landing sheet.
+--------------------------------------------------------------------------- */
+
+@keyframes draw-mark {
+  from {
+    stroke-dashoffset: var(--mark-length, 300);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes stamp-down {
+  0% {
+    opacity: 0;
+    transform: scale(1.35) rotate(-3deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.97) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.anim-mark {
+  stroke-dasharray: var(--mark-length, 300);
+  stroke-dashoffset: var(--mark-length, 300);
+  animation: draw-mark 700ms cubic-bezier(0.3, 0, 0.2, 1) forwards;
+  animation-delay: var(--mark-delay, 400ms);
+}
+/* Set matter writing itself onto the hero's miniature galley: width via
+   scaleX so a line appearing never reflows the sheet. */
+@keyframes set-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.anim-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: set-line 500ms cubic-bezier(0.2, 0, 0.2, 1) forwards;
+  animation-delay: var(--mark-delay, 0ms);
+}
+.anim-stamp {
+  opacity: 0;
+  animation: stamp-down 420ms cubic-bezier(0.2, 0, 0.2, 1) forwards;
+  animation-delay: var(--mark-delay, 1100ms);
+}
+.anim-note {
+  opacity: 0;
+  animation: note-in 500ms cubic-bezier(0.2, 0, 0.2, 1) forwards;
+  animation-delay: var(--mark-delay, 900ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-mark,
+  .anim-stamp,
+  .anim-note {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  .anim-line {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Set matter: rendered document typography (Read surfaces).
+--------------------------------------------------------------------------- */
+
+.prose-doc {
+  font-size: 1.06rem;
+  line-height: 1.72;
+  max-width: 68ch;
+}
+.prose-doc h1,
+.prose-doc h2,
+.prose-doc h3,
+.prose-doc h4 {
+  font-weight: 600;
+  margin: 1.6em 0 0.5em;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.prose-doc h1 {
+  font-size: 1.85rem;
+}
+.prose-doc h2 {
+  font-size: 1.45rem;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--rule);
+}
+.prose-doc h3 {
+  font-size: 1.15rem;
+}
+.prose-doc h1 a,
+.prose-doc h2 a,
+.prose-doc h3 a,
+.prose-doc h4 a {
+  color: inherit;
+  text-decoration: none;
+}
+.prose-doc p,
+.prose-doc ul,
+.prose-doc ol,
+.prose-doc table,
+.prose-doc blockquote {
+  margin: 0.8em 0;
+}
+.prose-doc ul,
+.prose-doc ol {
+  padding-left: 1.5em;
+}
+.prose-doc ul {
+  list-style: disc;
+}
+.prose-doc ol {
+  list-style: decimal;
+}
+.prose-doc li::marker {
+  color: var(--ink-faint);
+}
+.prose-doc a {
+  color: var(--human);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+.prose-doc blockquote {
+  border-left: 1px solid var(--rule-strong);
+  padding-left: 1.1em;
+  font-style: italic;
+  color: var(--ink-faint);
+}
+.prose-doc code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+.prose-doc :not(pre) > code {
+  background: var(--paper-shade);
+  border-radius: 3px;
+  padding: 0.12em 0.35em;
+}
+.prose-doc pre {
+  margin: 1.2em 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 1em 1.2em;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.prose-doc table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95em;
+}
+.prose-doc th {
+  font-family: var(--font-label);
+  font-size: 0.72em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.prose-doc th,
+.prose-doc td {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.45em 0.8em 0.45em 0;
+  text-align: left;
+}
+.prose-doc img {
+  max-width: 100%;
+}
+.prose-doc hr {
+  border: none;
+  border-top: 1px solid var(--rule-strong);
+  width: 5rem;
+  margin: 2.4em 0;
+}
+
+/* The /guides index: ruled rows on the sheet, each one link. Under the hand
+   a row takes the Paper Shade wash (as ledger rows do) and its title turns
+   to the pencil, underlined — the same promise a prose link makes. */
+.prose-doc .guide-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.prose-doc .guide-list li {
+  border-bottom: 1px solid var(--rule);
+}
+.prose-doc .guide-list li:first-child {
+  border-top: 1px solid var(--rule);
+}
+.prose-doc a.guide-row {
+  display: block;
+  margin: 0 -0.75rem;
+  padding: 1.15rem 0.75rem 1.05rem;
+  border-radius: 3px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 120ms linear;
+}
+.prose-doc a.guide-row h2 {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  transition:
+    color 120ms linear,
+    text-decoration-color 120ms linear;
+}
+.prose-doc a.guide-row p {
+  margin: 0.45em 0 0;
+  color: var(--ink-faint);
+}
+.prose-doc a.guide-row .slug {
+  margin-top: 0.7em;
+}
+.prose-doc a.guide-row:hover,
+.prose-doc a.guide-row:focus-visible {
+  background: var(--paper-shade);
+}
+.prose-doc a.guide-row:hover h2,
+.prose-doc a.guide-row:focus-visible h2 {
+  color: var(--human);
+  text-decoration-color: currentColor;
+}
+
+/* "Show changes" (lib/markdown/change-marks.ts): inline track changes on
+   the set document, in the ink of whoever made the revision (agent
+   cerulean, human slate) — new words highlighted, removed words struck
+   where they were cut, removed passages struck where they stood — with a
+   rule in the left margin beside each changed passage. */
+.changes-on {
+  --chg-ink: var(--agent);
+}
+.changes-agent {
+  --chg-ink: var(--agent);
+}
+.changes-human {
+  --chg-ink: var(--human);
+}
+.changes-on .chg-block {
+  position: relative;
+}
+.changes-on .chg-block::before {
+  content: "";
+  position: absolute;
+  top: 0.15em;
+  bottom: 0.15em;
+  left: -1.1rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--chg-ink);
+}
+.changes-on li.chg-block::before {
+  left: -2.6em;
+}
+/* Two shapes, so the mark says what happened without relying on shade:
+   solid for a new passage, dashed for an edited one. */
+.changes-on .chg-changed::before,
+.chg-swatch-changed {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--chg-ink) 0 5px,
+    transparent 5px 8px
+  );
+}
+/* New words: a tint of the author's ink behind them. Removed words: struck
+   through on a fainter tint of the same ink, at the spot they were cut —
+   one highlight reads as one edit. */
+ins.chg-ins {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--chg-ink, var(--agent)) 16%, transparent);
+  color: inherit;
+  text-decoration: none;
+}
+del.chg-del {
+  margin-right: 0.2em;
+  border-radius: 2px;
+  padding: 0 0.08em;
+  background: color-mix(in srgb, var(--chg-ink, var(--agent)) 7%, transparent);
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.chg-removed {
+  color: var(--ink-faint);
+}
+li.chg-removed {
+  list-style: none;
+}
+/* The legend: the marks themselves, named. */
+.chg-legend {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+.chg-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chg-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.chg-swatch {
+  display: inline-block;
+  width: 3px;
+  height: 1.05em;
+  border-radius: 2px;
+  background: var(--chg-ink);
+}
+/* The legend's sample is short, so its dashes are finer than the rule's —
+   otherwise "edited" would read as solid. */
+.chg-swatch.chg-swatch-changed {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--chg-ink) 0 3px,
+    transparent 3px 5px
+  );
+}
+
+/* Before and after (app/components/side-by-side.tsx). */
+.sbs {
+  --chg-ink: var(--agent);
+}
+.sbs.changes-human {
+  --chg-ink: var(--human);
+}
+.sbs-head,
+.sbs-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.25rem 1.5rem;
+}
+@media (min-width: 48rem) {
+  .sbs-head,
+  .sbs-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.sbs-head {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+.sbs-head span:last-child {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .sbs-head span:last-child {
+    display: block;
+  }
+}
+.sbs-row {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sbs-row:not(.sbs-changed) .sbs-text {
+  color: var(--ink-faint);
+}
+.sbs-text {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre.sbs-text {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+}
+.sbs-heading {
+  font-weight: 600;
+}
+/* Exactly what changed: a tint behind the words, struck on the left,
+   underlined in the author's ink on the right. */
+.sbs del,
+.sbs ins {
+  border-radius: 2px;
+  background: var(--paper-shade);
+  padding: 0 0.1em;
+}
+.sbs del {
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.sbs ins {
+  color: var(--chg-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+.sbs-empty {
+  display: flex;
+  align-items: center;
+  min-height: 1.6rem;
+  opacity: 0.7;
+}
+@media (max-width: 47.99rem) {
+  /* Stacked: say which side is which. */
+  .sbs-before::before {
+    content: "Before";
+  }
+  .sbs-after::before {
+    content: "After";
+  }
+  .sbs-before::before,
+  .sbs-after::before {
+    display: block;
+    font-family: var(--font-label);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .sbs-row:not(.sbs-changed) .sbs-before {
+    display: none;
+  }
+  .sbs-row:not(.sbs-changed) .sbs-after::before {
+    content: none;
+  }
+}
+.sbs-fold {
+  border-bottom: 1px solid var(--rule);
+}
+.sbs-fold > summary {
+  cursor: pointer;
+  padding: 0.5rem 0;
+  list-style: none;
+}
+.sbs-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.sbs-fold > summary::before {
+  content: "+ ";
+}
+.sbs-fold[open] > summary::before {
+  content: "− ";
+}
+.sbs-fold .sbs-row:last-child {
+  border-bottom: 0;
+}
+
+.changes-banner {
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-shade);
+  padding: 0.85rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* Shiki dual-theme swap: light styles are inline; dark comes from vars.
+   Two selectors so both the system scheme and the cookie override apply. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose-doc .shiki,
+  :root:not([data-theme="light"]) .prose-doc .shiki span {
+    /* biome-ignore lint/complexity/noImportantStyles: must override Shiki's inline light-theme styles */
+    color: var(--shiki-dark) !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must override Shiki's inline light-theme styles */
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
+:root[data-theme="dark"] .prose-doc .shiki,
+:root[data-theme="dark"] .prose-doc .shiki span {
+  /* biome-ignore lint/complexity/noImportantStyles: must override Shiki's inline light-theme styles */
+  color: var(--shiki-dark) !important;
+  /* biome-ignore lint/complexity/noImportantStyles: must override Shiki's inline light-theme styles */
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+/* ---------------------------------------------------------------------------
+   The print switch: knob position is pure CSS, so it shows the effective
+   print even under auto; the halves are form buttons (no JS on doc routes).
+--------------------------------------------------------------------------- */
+
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  width: 42px;
+  height: 22px;
+  border: 1.5px solid var(--rule-strong);
+  border-radius: 999px;
+  background: var(--paper-shade);
+}
+.theme-switch button {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+}
+/* A click anywhere on the track submits the INVERSE of the effective print:
+   only the opposite print's button is present, whatever set the scheme. */
+.theme-switch button[value="light"] {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-switch button[value="dark"] {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .theme-switch button[value="light"] {
+    display: block;
+  }
+}
+:root[data-theme="dark"] .theme-switch button[value="dark"] {
+  display: none;
+}
+:root[data-theme="dark"] .theme-switch button[value="light"] {
+  display: block;
+}
+.theme-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(light-dark(0px, 20px));
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch-knob {
+    transition: none;
+  }
+}
+
+/* The switch's flanking icons: the active print's icon is inked, the other
+   faint — same CSS truth as the knob, and each icon is a submit button. */
+.theme-icon {
+  display: inline-flex;
+  background: transparent;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+}
+.theme-icon-sun {
+  color: light-dark(var(--ink), var(--ink-faint));
+}
+.theme-icon-moon {
+  color: light-dark(var(--ink-faint), var(--ink));
+}
+.theme-icon:hover {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+   Static press rails for the no-JS document routes: the same halftone
+   texture in the side margins, motionless — a reading surface stays still.
+--------------------------------------------------------------------------- */
+
+.press-rail {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --dot: light-dark(rgba(37, 48, 49, 0.055), rgba(227, 239, 255, 0.075));
+  background-image: radial-gradient(var(--dot) 1.05px, transparent 1.35px);
+  background-size: 14px 14px;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(50% - 39rem),
+    transparent calc(50% - 33rem),
+    transparent calc(50% + 33rem),
+    #000 calc(50% + 39rem),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 calc(50% - 39rem),
+    transparent calc(50% - 33rem),
+    transparent calc(50% + 33rem),
+    #000 calc(50% + 39rem),
+    #000 100%
+  );
+}
+
+/* The margin rail scrolls within itself when its apparatus outgrows the
+   window; the thin scrollbar takes the ink scheme. */
+.margin-rail {
+  position: sticky;
+  top: 2.5rem;
+  max-height: calc(100vh - 5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+
+/* Cards live inside the article, so the prose margins cascade onto their
+   paragraphs — the card sets its own rhythm instead. */
+.comment-card p {
+  margin: 0;
+}
+/* One spacing rule for the run: each comment owns the same gap above itself. */
+.comment-card .cmt {
+  margin-top: 1rem;
+}
+.comment-card .cmt-root {
+  margin-top: 0.15rem;
+}
+
+/* Tap-a-paragraph (touch screens): the picked block carries the comment
+   wash, and the composer opens as a sheet along the bottom edge. The hint
+   that explains the tap shows only where the tap flow runs. */
+.cmt-picked {
+  background: color-mix(in srgb, var(--human) 14%, transparent);
+  box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--human) 14%, transparent);
+  border-radius: 2px;
+}
+.comment-composer[data-sheet] {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: auto;
+  max-height: 70vh;
+  overflow-y: auto;
+  border-width: 1px 0 0;
+  border-radius: 10px 10px 0 0;
+  padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
+}
+.comment-composer [data-quote-preview]:empty {
+  display: none;
+}
+.tap-hint {
+  display: none;
+}
+@media (pointer: coarse) {
+  .tap-hint {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Filing slips: popover modals for the composing room. A slip is a small
+   sheet clipped over the page — same paper, hairline edge, no shadow (Flat
+   Ink Rule); the page behind dims like a photostat under glass. Driven
+   entirely by the native popover attribute — no script. */
+.slip {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(26rem, calc(100vw - 3rem));
+  height: fit-content;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 1.4rem 1.5rem 1.5rem;
+}
+/* A slip with room for a URL field and a column of options. */
+.slip-wide {
+  width: min(34rem, calc(100vw - 3rem));
+}
+.slip::backdrop {
+  /* Ink wash in the positive, deep paper wash in the negative — both drawn
+     from the palette (#253031 ink, #151b1c dark paper). */
+  background: light-dark(rgba(37, 48, 49, 0.35), rgba(21, 27, 28, 0.65));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slip:popover-open {
+    animation: slip-in 160ms cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  @keyframes slip-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
+/* Untilted mark for badge-like chips in dense admin tables. */
+.mark-flat {
+  transform: none;
+}
+
+/* Slug-line column headers for ruled tables (the record book). */
+.ledger th {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-align: left;
+  padding: 0 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger td {
+  padding: 1rem 0.75rem 1rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+}
+.ledger th:last-child,
+.ledger td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+.ledger td.num {
+  font-variant-numeric: tabular-nums;
+}
+/* A ledger row under the hand takes the plate tint — same wash as a stamp
+   hover, flat per the Flat Ink Rule. */
+.ledger tbody tr:hover td {
+  background: var(--paper-shade);
+}
+
+/* Day-sheet meter: a hairline track with an ink fill. Quota is a fact of the
+   sheet, not a status display — it stays ink, never a pencil color. */
+.meter {
+  height: 3px;
+  background: var(--rule);
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+   The control panel (signed-in app). Same inks and the same press-field
+   ground as the rest of the site, but laid out as an app: a persistent
+   sidebar, cards with soft radius and a whisper of shadow, pill chips,
+   sentence-case labels and boxed inputs. The reading surfaces (documents,
+   landing) keep the galley-proof look; everything below is scoped to
+   .app-shell so nothing leaks into them.
+--------------------------------------------------------------------------- */
+:root {
+  --card: light-dark(#ffffff, #1a2224);
+  --card-edge: light-dark(rgba(37, 48, 49, 0.12), rgba(198, 224, 255, 0.13));
+  --card-shadow: light-dark(
+    0 1px 2px rgba(37, 48, 49, 0.05),
+    0 6px 18px -8px rgba(37, 48, 49, 0.16)
+  );
+  --card-shadow-lift: light-dark(
+    0 1px 2px rgba(37, 48, 49, 0.06),
+    0 12px 28px -10px rgba(37, 48, 49, 0.26)
+  );
+}
+@supports not (color: light-dark(#000, #fff)) {
+  :root {
+    --card: #fff;
+  }
+}
+
+/* The root footer is the site's; the control panel carries its own foot. */
+body:has(.app-shell) .site-footer {
+  display: none;
+}
+
+.app-shell,
+.doc-shell {
+  min-height: 100vh;
+  font-family: var(--font-label);
+  display: block;
+}
+@media (min-width: 64rem) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+  }
+}
+:is(.app-shell, .doc-shell) .slug {
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+:is(.app-shell, .doc-shell) .slug strong {
+  font-weight: 600;
+}
+.app-main {
+  min-width: 0;
+}
+.app-page {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 4.5rem;
+}
+@media (min-width: 64rem) {
+  .app-page {
+    padding: 2.5rem 2.5rem 5rem;
+  }
+}
+
+/* --- Sidebar ------------------------------------------------------------ */
+.app-sidebar {
+  position: fixed;
+  z-index: 40;
+  top: 3.5rem;
+  bottom: 0;
+  left: 0;
+  width: min(19rem, 86vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  padding: 1rem 0.85rem 1.1rem;
+  background: var(--paper);
+  border-right: 1px solid var(--card-edge);
+  transform: translateX(-102%);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.app-sidebar[data-open] {
+  transform: none;
+  box-shadow: var(--card-shadow-lift);
+}
+@media (min-width: 64rem) {
+  .app-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: auto;
+    transform: none;
+    padding-top: 1.4rem;
+    scrollbar-width: thin;
+  }
+}
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.85rem 0 1.1rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--card-edge);
+}
+.app-scrim {
+  position: fixed;
+  inset: 3.5rem 0 0 0;
+  z-index: 39;
+  border: 0;
+  background: light-dark(rgba(37, 48, 49, 0.4), rgba(10, 14, 15, 0.6));
+}
+.app-brand-desktop {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .app-brand-desktop {
+    display: block;
+  }
+  .app-topbar,
+  .app-scrim {
+    display: none;
+  }
+}
+.app-brand {
+  color: var(--ink);
+  padding: 0 0.65rem;
+}
+/* The logo artboard carries a little padding; pull it back so the lettering
+   lines up with the nav icons below. */
+.app-brand svg {
+  display: block;
+  margin-left: -0.45rem;
+}
+.app-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+  transition:
+    background-color 120ms linear,
+    color 120ms linear;
+}
+.app-nav-link:hover {
+  color: var(--ink);
+  background: var(--paper-shade);
+}
+.app-nav-link[data-active] {
+  color: var(--ink);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--agent) 11%, transparent);
+}
+.app-nav-link[data-active] svg {
+  color: var(--agent);
+}
+.app-nav-section {
+  margin-top: 1.4rem;
+}
+.app-nav-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.3rem 0.35rem 0.65rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.app-nav-more {
+  padding: 0.35rem 0.65rem 0.35rem 2.2rem;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+.app-nav-more:hover {
+  color: var(--ink);
+}
+.app-sidebar-foot {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--card-edge);
+}
+.app-foot-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+.app-foot-link:hover {
+  color: var(--ink);
+}
+/* The account row: Clerk's own trigger button stretched across the whole row,
+   so avatar, handle and email are one click target for its menu. The text sits
+   beside the avatar and lets clicks fall through to the trigger. */
+.app-user-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  transition: background-color 120ms linear;
+}
+.app-user-row:hover {
+  background: var(--paper-shade);
+}
+.app-user-root {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.app-user-trigger {
+  width: 100% !important;
+  height: 100% !important;
+  justify-content: flex-start !important;
+  padding: 0 0.5rem !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.app-user-text {
+  min-width: 0;
+  margin-left: 2.6rem;
+  pointer-events: none;
+}
+.app-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+.app-icon-btn:hover {
+  background: var(--paper-shade);
+  color: var(--ink);
+}
+.app-icon-btn-sm {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 4px;
+}
+
+/* --- Page furniture ----------------------------------------------------- */
+.app-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.app-sub {
+  margin-top: 0.4rem;
+  font-size: 0.92rem;
+  color: var(--ink-faint);
+}
+.app-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+.app-crumbs a:hover {
+  color: var(--ink);
+}
+.app-section-title {
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-edge);
+  border-radius: 6px;
+  box-shadow: var(--card-shadow);
+  padding: 1.25rem;
+}
+.card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+a.card,
+.card-link {
+  display: block;
+  transition:
+    box-shadow 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+a.card:hover,
+.card-link:hover {
+  border-color: color-mix(in srgb, var(--agent) 38%, var(--card-edge));
+  box-shadow: var(--card-shadow-lift);
+  transform: translateY(-1px);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--card-edge);
+}
+.card-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--card-edge);
+  transition: background-color 100ms linear;
+}
+.card-row-tight {
+  padding: 0.7rem 0.75rem 0.7rem 1rem;
+}
+.card-row-click {
+  position: relative;
+}
+.card-row-click:hover {
+  background: var(--paper-shade);
+}
+.row-link {
+  color: inherit;
+  text-decoration: none;
+}
+.row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.row-link:focus-visible {
+  outline: none;
+}
+.card-row-click:has(.row-link:focus-visible) {
+  outline: 2px solid var(--agent);
+  outline-offset: -2px;
+}
+.card-row:last-child {
+  border-bottom: 0;
+}
+a.card-row:hover {
+  background: var(--paper-shade);
+}
+/* History rows carry a second link (Changes) beside the row link, so the
+   divider belongs to the whole row, not the link inside it. */
+.history-row {
+  border-bottom: 1px solid var(--card-edge);
+}
+.history-row:last-child {
+  border-bottom: 0;
+}
+.history-row > .card-row {
+  border-bottom: 0;
+}
+.tile-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--agent) 12%, transparent);
+  color: var(--agent);
+}
+.tile-icon-human {
+  background: color-mix(in srgb, var(--human) 14%, transparent);
+  color: var(--human);
+}
+.tile-icon-plain {
+  background: var(--paper-shade);
+  color: var(--ink-faint);
+}
+/* Agents: the MCP client picker. Wraps rather than scrolls, so every client
+   is visible at once. */
+.client-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.client-tab {
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--card-edge);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+  transition:
+    background-color 120ms linear,
+    color 120ms linear,
+    border-color 120ms linear;
+}
+.client-tab:hover {
+  color: var(--ink);
+  background: var(--paper-shade);
+}
+.client-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-color: color-mix(in srgb, var(--agent) 45%, transparent);
+  background: color-mix(in srgb, var(--agent) 11%, transparent);
+}
+/* Connection steps (app/components/setup-steps.tsx). Selectors carry the
+   .setup-steps prefix so they outrank .prose-doc on /connect. */
+.setup-steps .setup-intro {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
+.setup-steps .setup-list {
+  counter-reset: setup-step;
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.setup-steps .setup-list > li {
+  counter-increment: setup-step;
+  position: relative;
+  padding-left: 2.1rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.setup-steps .setup-list > li::before {
+  content: counter(setup-step);
+  position: absolute;
+  top: 0.05rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--agent);
+  background: color-mix(in srgb, var(--agent) 12%, transparent);
+}
+.setup-steps p {
+  margin: 0;
+}
+.setup-steps .setup-fields {
+  margin: 0.6rem 0 0;
+  border: 1px solid var(--card-edge);
+  border-radius: 4px;
+  background: var(--paper-shade);
+}
+.setup-steps .setup-fields > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0.85rem;
+  border-bottom: 1px solid var(--card-edge);
+}
+.setup-steps .setup-fields > div:last-child {
+  border-bottom: 0;
+}
+.setup-steps .setup-fields dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+.setup-steps .setup-fields dd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.setup-steps .setup-code {
+  margin: 0;
+  overflow-x: auto;
+  border: 1px solid var(--card-edge);
+  border-radius: 4px;
+  background: var(--paper-shade);
+  padding: 0.85rem 2.75rem 0.85rem 1rem;
+  /* Wrap rather than scroll, so long commands never slide under the copy
+     button. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+/* A chat message to send, in the reader's own voice: body type, not mono. */
+.setup-steps .setup-message {
+  margin: 0;
+  border: 1px solid var(--card-edge);
+  border-radius: 4px;
+  background: var(--paper-shade);
+  padding: 0.75rem 2.75rem 0.75rem 1rem;
+  font-style: normal;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+/* Inside /connect's prose, `code` would shrink the text a second time. */
+.setup-steps .setup-code code {
+  font-size: inherit;
+}
+.setup-steps .setup-note {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink-faint);
+}
+@media (max-width: 30rem) {
+  .setup-steps .setup-fields > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+}
+/* A slip wide enough for a config snippet. Pinned near the top rather than
+   centred, so switching clients doesn't make it jump as its height changes. */
+.slip-xl {
+  width: min(44rem, calc(100vw - 3rem));
+  margin-top: min(12vh, 6rem);
+  max-height: calc(100dvh - min(12vh, 6rem) - 1.5rem);
+  overflow-y: auto;
+}
+.stat-num {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.empty-card {
+  border: 1.5px dashed var(--rule-strong);
+  border-radius: 6px;
+  background: transparent;
+}
+
+/* --- Control language, re-cut for the app ------------------------------- */
+:is(.app-shell, .doc-shell) .stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 0.55rem 1rem;
+  border-radius: 4px;
+  border: 1px solid var(--card-edge);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+}
+:is(.app-shell, .doc-shell) .stamp:hover {
+  transform: none;
+  background: var(--paper-shade);
+}
+:is(.app-shell, .doc-shell) .stamp:active {
+  transform: translateY(1px);
+}
+:is(.app-shell, .doc-shell) .stamp-small {
+  font-size: 0.8rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: 4px;
+}
+:is(.app-shell, .doc-shell) .stamp-agent {
+  color: var(--paper);
+  background: var(--agent);
+  border-color: transparent;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--agent-press) 45%, transparent);
+}
+:is(.app-shell, .doc-shell) .stamp-agent:hover {
+  color: var(--paper);
+  background: var(--agent-press);
+}
+:is(.app-shell, .doc-shell) .stamp-danger {
+  color: var(--danger);
+}
+:is(.app-shell, .doc-shell) .mark {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  padding: 0.12rem 0.6rem;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+:is(.app-shell, .doc-shell) .ruled-input {
+  font-size: 0.92rem;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+}
+:is(.app-shell, .doc-shell) .ruled-input-sm {
+  font-size: 0.8rem;
+  padding: 0.28rem 0.5rem;
+}
+:is(.app-shell, .doc-shell) .ruled-input:focus {
+  border-color: var(--human);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--human) 22%, transparent);
+}
+:is(.app-shell, .doc-shell) .slip {
+  border: 1px solid var(--card-edge);
+  border-radius: 8px;
+  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.45);
+  padding: 1.4rem 1.5rem 1.5rem;
+}
+:is(.app-shell, .doc-shell) .slip .border-b {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+:is(.app-shell, .doc-shell) .meter {
+  height: 7px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  overflow: hidden;
+}
+:is(.app-shell, .doc-shell) .meter > span {
+  border-radius: 3px;
+  background: var(--agent);
+}
+:is(.app-shell, .doc-shell) .meter[data-warn] > span {
+  background: light-dark(#b8742a, #e0a05c);
+}
+:is(.app-shell, .doc-shell) .ledger th {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  padding: 0.7rem 0.75rem 0.7rem 0;
+}
+:is(.app-shell, .doc-shell) .ledger td {
+  padding: 0.8rem 0.75rem 0.8rem 0;
+}
+:is(.app-shell, .doc-shell) .ledger tr > :first-child {
+  padding-left: 1.25rem;
+}
+:is(.app-shell, .doc-shell) .ledger tr > :last-child {
+  padding-right: 1.25rem;
+}
+:is(.app-shell, .doc-shell) .ledger tbody tr:last-child td {
+  border-bottom: 0;
+}
+:is(.app-shell, .doc-shell) .ledger th {
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+/* A denser ledger for long logs: the same rules and edges, shorter rows. */
+:is(.app-shell, .doc-shell) .ledger-tight th {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+:is(.app-shell, .doc-shell) .ledger-tight td {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+:is(.app-shell, .doc-shell) .margin-note {
+  font-style: normal;
+}
+:is(.app-shell, .doc-shell) details > summary {
+  list-style: none;
+}
+:is(.app-shell, .doc-shell) details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* --- Reading surfaces (document, history, sharing) ----------------------- */
+.doc-shell {
+  min-height: 0;
+}
+.doc-topbar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--card-edge);
+}
+.doc-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 3.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+/* The landing's setup takes keep the original galley voice: serif matter and
+   tracked uppercase slugs, even inside the new sans shell. */
+.doc-shell .classic-take {
+  font-family: var(--font-serif);
+}
+.doc-shell .classic-take .slug {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.doc-topbar-wide {
+  max-width: 72rem;
+}
+/* Top-bar links on the reading surfaces: plain text, no plate. */
+.doc-nav-link {
+  font-size: 0.88rem;
+  color: var(--ink-faint);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition:
+    color 120ms linear,
+    text-decoration-color 120ms linear;
+}
+.doc-nav-link:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+.doc-shell .prose-doc,
+.doc-shell .doc-title {
+  font-family: var(--font-serif);
+}
+/* Comment-card actions (Reply, Resolve, Cancel): sentence case like every
+   other control on the reading surfaces. */
+.doc-shell .cmt-action {
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+}
+
+/* Analytics consent notice: a fixed strip on the paper, above everything. */
+.consent-banner {
+  position: fixed;
+  inset: auto 1rem 1rem 1rem;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.75rem;
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 1.1rem 1.35rem;
+  border: 1px solid var(--card-edge);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--card-shadow-lift);
+}
+.consent-copy {
+  flex: 1 1 20rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* --- Pricing: the rate card ---------------------------------------------- */
+/* Three ruled columns on the sheet; Pro stands under a heavy ink rule. Prices
+   are display matter. The billing switch is two radios — :has() swaps the
+   amounts, so the page needs no script. */
+.rate [data-billing="annual"] {
+  display: none;
+}
+.rate:has(#billing-annual:checked) [data-billing="annual"] {
+  display: block;
+}
+.rate:has(#billing-annual:checked) [data-billing="monthly"] {
+  display: none;
+}
+
+.billing-switch {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  justify-self: start;
+}
+.billing-switch label {
+  position: relative;
+  cursor: pointer;
+}
+.billing-switch input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+.billing-switch label > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-label);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.95rem;
+  border-radius: 3px;
+  color: var(--ink-faint);
+  transition:
+    background-color 120ms linear,
+    color 120ms linear;
+}
+.billing-switch label:hover > span {
+  color: var(--ink);
+}
+.billing-switch input:checked + span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.billing-switch input:focus-visible + span {
+  outline: 2px solid var(--human);
+  outline-offset: 2px;
+}
+/* A compact switch for inline choices inside a card. */
+.billing-switch-small {
+  gap: 0.125rem;
+  padding: 0.125rem;
+}
+.billing-switch-small label > span {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  padding: 0.3rem 0.6rem;
+}
+
+/* Settings → Add people: the same switch picks handle or email. */
+.add-people [data-add="mail"],
+.add-people:has(#add-by-mail:checked) [data-add="handle"] {
+  display: none;
+}
+.add-people:has(#add-by-mail:checked) [data-add="mail"] {
+  display: block;
+}
+.billing-save {
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.rate-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.rate-col {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 0 2.5rem;
+  border-top: 1px solid var(--rule);
+}
+.rate-col:first-child {
+  border-top: none;
+}
+.rate-col-lead {
+  border-top: 2px solid var(--ink);
+}
+@media (min-width: 768px) {
+  .rate-card {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rate-col {
+    padding: 1.75rem 2rem 2.25rem;
+    border-top: none;
+    border-left: 1px solid var(--rule);
+  }
+  .rate-col:first-child {
+    padding-left: 0;
+    border-left: none;
+  }
+  .rate-col:last-child {
+    padding-right: 0;
+  }
+  /* The heavy rule sits on the card's own top edge, over the hairline. */
+  .rate-col-lead {
+    margin-top: -1px;
+    padding-top: calc(1.75rem - 2px);
+    border-top: 3px solid var(--ink);
+  }
+}
+
+.rate-price {
+  display: flex;
+  align-items: flex-start;
+  font-family: var(--font-serif);
+  font-size: 3.75rem;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+.rate-currency {
+  font-size: 0.42em;
+  font-weight: 500;
+  letter-spacing: 0;
+  margin: 0.12em 0.08em 0 0;
+  color: var(--ink-faint);
+}
+.rate-loop {
+  position: absolute;
+  pointer-events: none;
+  left: -0.55em;
+  top: -0.3em;
+  width: calc(100% + 1.1em);
+  height: calc(100% + 0.6em);
+  overflow: visible;
+}
+
+.rate-ledger {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.rate-ledger thead th {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-align: left;
+  padding: 0 0.75rem 0.75rem 0;
+  border-bottom: 2px solid var(--ink);
+}
+.rate-ledger tbody th,
+.rate-ledger td {
+  text-align: left;
+  font-weight: 400;
+  padding: 0.8rem 0.75rem 0.8rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.rate-ledger tbody th[scope="row"] {
+  width: 34%;
+  color: var(--ink);
+}
+.rate-ledger td {
+  width: 22%;
+}
+.rate-ledger .rate-ledger-group th {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-top: 2rem;
+}
+.rate-ledger tbody:first-of-type .rate-ledger-group th {
+  padding-top: 1.25rem;
+}
+.rate-ledger tbody tr:not(.rate-ledger-group):hover > * {
+  background: var(--paper-shade);
+}
+/* On narrow screens each ledger row stacks: the feature on its own line, the
+   three plans side by side beneath it, each value labelled with its plan. */
+@media (max-width: 767px) {
+  .rate-ledger {
+    min-width: 0;
+  }
+  .rate-ledger thead {
+    display: none;
+  }
+  .rate-ledger tbody {
+    display: block;
+  }
+  .rate-ledger tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    padding: 0.75rem 0;
+  }
+  .rate-ledger tbody th,
+  .rate-ledger td {
+    width: auto;
+    padding: 0;
+    border-bottom: none;
+  }
+  .rate-ledger th[scope="row"],
+  .rate-ledger .rate-ledger-group th {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  .rate-ledger th[scope="row"] {
+    margin-bottom: 0.4rem;
+  }
+  .rate-ledger .rate-ledger-group {
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 1.5rem 0 0.5rem;
+  }
+  .rate-ledger .rate-ledger-group th {
+    padding-top: 0;
+  }
+  .rate-ledger td::before {
+    content: attr(data-plan);
+    display: block;
+    font-family: var(--font-label);
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.15rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .billing-switch label > span {
+    transition: none;
+  }
+}
+
+/* Payment grace period: one ruled strip across the top of the app. */
+.billing-banner {
+  margin: 0;
+  padding: 0.7rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-shade);
+  font-size: 0.9rem;
+}
+
+/* The demo video dialog: it rises and fades in with its scrim fading in behind
+   it, and does the same in reverse on close. A native <dialog> toggles display
+   and its top-layer status, so those are transitioned as discrete properties to
+   keep it on screen through the exit. Keep the 180ms exit in step with EXIT_MS in
+   app/components/demo-video.tsx. */
+.demo-dialog {
+  opacity: 0;
+  transition:
+    opacity 180ms ease-in,
+    transform 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.demo-dialog[open] {
+  opacity: 1;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.demo-dialog::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color 180ms ease-in,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.demo-dialog[open]::backdrop {
+  background: rgb(0 0 0 / 0.7);
+  transition-duration: 300ms;
+}
+@starting-style {
+  .demo-dialog[open] {
+    opacity: 0;
+  }
+  .demo-dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+/* Motion only for people who haven't asked for less: the rise and the slight
+   scale. Reduced motion keeps the plain fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .demo-dialog {
+    transform: translateY(14px) scale(0.97);
+  }
+  .demo-dialog[open] {
+    transform: none;
+  }
+  @starting-style {
+    .demo-dialog[open] {
+      transform: translateY(14px) scale(0.97);
+    }
+  }
+}
+
+/* Scope picker (consent screen, API keys): an expandable project / directory
+   tree built from native <details>; app/components/scope-tree.tsx adds the
+   tick-everything-below behaviour. */
+.scope-tree {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  max-height: 18rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem;
+}
+.scope-item {
+  position: relative;
+}
+/* The checkbox sits outside the <summary> so ticking never toggles it. */
+.scope-item > input[type="checkbox"] {
+  position: absolute;
+  left: 1.1rem;
+  top: 0.6rem;
+}
+.scope-row {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  padding-left: 2.1rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.scope-item > .scope-row {
+  cursor: default;
+}
+.scope-node > summary {
+  list-style: none;
+  padding-left: 2.1rem;
+}
+.scope-node > summary::-webkit-details-marker {
+  display: none;
+}
+.scope-node > summary::before {
+  content: "▸";
+  position: absolute;
+  left: 0;
+  width: 1rem;
+  font-size: 0.7rem;
+  color: var(--ink-faint);
+}
+.scope-node[open] > summary::before {
+  content: "▾";
+}
+.scope-children {
+  margin-left: 0.55rem;
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--rule);
+}
+.scope-page {
+  padding: 0.2rem 0 0.2rem 2.1rem;
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

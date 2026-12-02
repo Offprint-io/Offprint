@@ -1,0 +1,40 @@
+The Offprint Commercial License (the "Commercial License")
+Copyright (c) 2026 Jon Rapp
+
+This license covers the "ee/" directory and every directory or route group
+named "(ee)" in this repository (the "Software").
+
+The Software may only be used in production if you (and any entity that you
+represent) have a valid commercial agreement with Offprint for it. There is no
+license key: the agreement is what grants the right. For terms, pricing or any
+question about this license, email jon@jonrapp.dev.
+
+Subject to the foregoing, you are free to modify the Software and publish
+patches to it. You agree that Offprint and its licensors retain all right,
+title and interest in and to all such modifications and patches, and that they
+may only be used, copied, modified, displayed, distributed or otherwise
+exploited under a valid commercial agreement with Offprint.
+
+Notwithstanding the foregoing, you may copy and modify the Software for
+development and testing purposes without an agreement.
+
+You are not granted any other rights beyond what is expressly stated herein.
+Subject to the foregoing, it is forbidden to copy, merge, publish, distribute,
+sublicense and/or sell the Software.
+
+Offprint runs without the Software: leave OFFPRINT_EDITION unset (the
+community edition, AGPL-3.0, see /LICENSE) and none of it is used.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+For all third-party components incorporated into the Software, those
+components are licensed under the original license provided by the owner of
+the applicable component.
+
+This license is adapted from the PostHog Enterprise license.

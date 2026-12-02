@@ -1,0 +1,1 @@
+ALTER TABLE "comment_anchors" ADD COLUMN "current_length" integer;

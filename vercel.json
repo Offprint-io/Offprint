@@ -1,0 +1,8 @@
+{
+  "crons": [
+    { "path": "/api/cron/billing-reconcile", "schedule": "17 6 * * *" },
+    { "path": "/api/cron/history-retention", "schedule": "37 6 * * *" },
+    { "path": "/api/cron/audit-retention", "schedule": "47 6 * * *" },
+    { "path": "/api/cron/lifecycle", "schedule": "0 15 * * *" }
+  ]
+}

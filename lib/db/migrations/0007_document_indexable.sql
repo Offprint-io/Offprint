@@ -1,0 +1,1 @@
+ALTER TABLE "documents" ADD COLUMN "indexable" boolean DEFAULT false NOT NULL;
