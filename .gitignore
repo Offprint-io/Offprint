@@ -43,3 +43,16 @@ next-env.d.ts
 /.idea/
 
 !.env.example
+
+# Local agent setup and internal assets. These live in the private
+# offprint-internal repo and are linked into a working copy; never commit them here.
+.mcp.json
+.claude/
+.agents/
+.impeccable/
+skills-lock.json
+/brand/
+/png/
+/video/
+/spike-anchoring/
+/docs/SETUP.md
