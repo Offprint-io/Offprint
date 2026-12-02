@@ -11,9 +11,9 @@ import { db } from "@/lib/db/client";
 import { directories, oauthClients, oauthTokens } from "@/lib/db/schema";
 import { createDocument } from "@/lib/documents";
 import { registerTools } from "@/lib/mcp/tools";
-import { readRestrictionForm } from "@/lib/oauth/restriction-form";
 import { resolveClient } from "@/lib/oauth/clients";
 import type { TokenRestriction } from "@/lib/oauth/restriction";
+import { readRestrictionForm } from "@/lib/oauth/restriction-form";
 import {
   issueTokenPair,
   rotateRefreshToken,

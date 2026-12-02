@@ -12,7 +12,8 @@
       "!node_modules",
       "!.next",
       "!dist",
-      "!build"
+      "!build",
+      "!lib/db/migrations/meta"
     ]
   },
   "formatter": {

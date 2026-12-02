@@ -129,8 +129,9 @@ On your first pull request a bot asks you to sign the
 [Contributor License Agreement](CLA.md) by posting a comment. It lets the
 project keep offering the cloud edition alongside the AGPL one.
 
-Please report security issues privately to jon@jonrapp.dev rather than in a
-public issue.
+Please report security issues privately, as described in
+[`SECURITY.md`](SECURITY.md), rather than in a public issue. Everyone taking
+part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Operator reference
 
